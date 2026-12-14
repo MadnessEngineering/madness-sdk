@@ -2,7 +2,7 @@
 //! delivers for one).
 //!
 //! Two spellings parse. Electron accelerators, `CmdOrCtrl+Shift+T`, are what
-//! Madness Desktop and Inventorium store and what shared files are written in.
+//! Madness Desktop stores and what shared files are written in.
 //! Warp's dash form, `cmdorctrl-shift-t`, is what Shellomancy's settings use.
 //! The dash form, its trailing-dash minus key (`cmd--`) and the macOS symbol
 //! order (⌃⌥⇧⌘) follow Warp's warpui_core keymap (MIT; see

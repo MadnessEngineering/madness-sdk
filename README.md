@@ -2,13 +2,22 @@
 
 Shared parts for the Madness Interactive apps, so a shortcut or a theme means
 the same thing in each of them: Tinker (browser), Shellomancy (terminal),
-Madness Desktop and Inventorium.
+Madness Desktop, and the rest.
 
-Half of those apps are Rust and half are TypeScript, so what they share first
+Some of those apps are Rust and some are TypeScript, so what they share first
 is **data with a spec** (`spec/`), the way
 [MadnessThemes](https://github.com/MadnessEngineering/MadnessThemes) already
 shares themes. The Rust crates here read that data; the TypeScript apps read
 the same JSON.
+
+## Public by design
+
+This repo is public and MIT. Everything in it is written for it or comes from
+another public repo of ours (Tinker, Shellomancy, Madness Desktop, MadnessThemes,
+Omnispindle), or from MIT code with its notice kept. Private apps may depend on
+the SDK and read the spec; nothing moves the other way: no code, file formats
+or internals from a private repo land here. Omnispindle stays the shared
+service the apps meet at.
 
 ## What's here
 

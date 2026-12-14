@@ -2,8 +2,7 @@
 //!
 //! - [`Binding`]: what a shortcut file says, `CmdOrCtrl+Shift+T`. Electron
 //!   accelerators and Warp's dash form (`cmdorctrl-shift-t`) both parse;
-//!   bindings are written in Electron form, the one Madness Desktop and
-//!   Inventorium store.
+//!   bindings are written in Electron form, the one Madness Desktop stores.
 //! - [`Keystroke`]: what a platform delivers for a binding (Cmd+Shift+T on a
 //!   Mac, Ctrl+Shift+T elsewhere), for matching key events and for display.
 //! - [`spec::shared`]: the actions every Madness app spells the same way, and
