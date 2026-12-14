@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MadnessEngineering/madness-sdk/spec/shared-actions.schema.json",
+  "title": "Madness shared actions",
+  "description": "Actions every Madness app spells the same way, with their default bindings, and the bindings no app lets a user take.",
+  "type": "object",
+  "required": ["version", "actions", "reserved"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "category", "defaultBinding"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/actionId" },
+          "label": { "type": "string", "minLength": 1 },
+          "category": { "enum": ["navigation", "view", "edit", "actions", "settings", "misc"] },
+          "description": { "type": "string" },
+          "defaultBinding": { "$ref": "#/$defs/bindingOrNull" },
+          "darwinDefaultBinding": { "$ref": "#/$defs/bindingOrNull" }
+        }
+      }
+    },
+    "reserved": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["binding", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "binding": { "$ref": "#/$defs/binding" },
+          "platforms": { "type": "array", "items": { "enum": ["darwin", "win32", "linux"] }, "minItems": 1 },
+          "reason": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "actionId": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "binding": {
+      "description": "An Electron accelerator, written the canonical way: modifiers CmdOrCtrl, Meta, Ctrl, Alt, Shift (in that order), then one key.",
+      "type": "string",
+      "pattern": "^((CmdOrCtrl|Meta|Ctrl|Alt|Shift)\\+)*([A-Z0-9]|F([1-9]|1[0-9]|2[0-4])|Plus|Space|Tab|Backspace|Delete|Insert|Enter|Escape|Up|Down|Left|Right|Home|End|PageUp|PageDown|[-=,./;'`\\[\\]\\\\])$"
+    },
+    "bindingOrNull": { "oneOf": [{ "$ref": "#/$defs/binding" }, { "type": "null" }] }
+  }
+}

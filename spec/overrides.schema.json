@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MadnessEngineering/madness-sdk/spec/overrides.schema.json",
+  "title": "Madness keybinding overrides",
+  "description": "A user's changes to an app's shortcuts: action id to binding, or null to unbind. The same flat object Madness Desktop exports as madness-keybindings.json. Readers accept Electron accelerators in any modifier order and case, and Warp's dash form (cmdorctrl-shift-t); writers use the canonical Electron form.",
+  "type": "object",
+  "propertyNames": { "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+  "additionalProperties": {
+    "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
+  }
+}

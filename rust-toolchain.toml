@@ -1,0 +1,3 @@
+[toolchain]
+# Same as Tinker and Shellomancy, so a crate that builds here builds there.
+channel = "1.92.0"
