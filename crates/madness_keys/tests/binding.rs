@@ -93,7 +93,7 @@ fn bad_bindings_say_why() {
         "Ctrl+F25".parse::<Binding>(),
         Err(ParseError::UnknownKey(_))
     ));
-    assert!(matches!("Ctrl++Shift".parse::<Binding>(), Err(_)));
+    assert!("Ctrl++Shift".parse::<Binding>().is_err());
 }
 
 #[test]

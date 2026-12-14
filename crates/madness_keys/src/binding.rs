@@ -89,10 +89,10 @@ impl Key {
                 return Ok(Key(c.to_string()));
             }
         }
-        if let Some(n) = lower.strip_prefix('f').and_then(|n| n.parse::<u8>().ok()) {
-            if (1..=24).contains(&n) {
-                return Ok(Key(format!("F{n}")));
-            }
+        if let Some(n) = lower.strip_prefix('f').and_then(|n| n.parse::<u8>().ok())
+            && (1..=24).contains(&n)
+        {
+            return Ok(Key(format!("F{n}")));
         }
         Err(ParseError::UnknownKey(name.to_string()))
     }
