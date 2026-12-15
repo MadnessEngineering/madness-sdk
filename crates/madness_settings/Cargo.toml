@@ -1,0 +1,15 @@
+[package]
+name = "madness_settings"
+description = "Settings the Madness way: a registry of typed settings, layered overrides (local files, remote caches), and where each value came from"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+serde.workspace = true
+# Registries list settings in display order, and layer files keep their key order on rewrite.
+serde_json = { workspace = true, features = ["preserve_order"] }

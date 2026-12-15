@@ -42,3 +42,58 @@ dash form (`cmdorctrl-shift-t`, `cmd--` for minus).
 
 Two bindings conflict on a platform when they mean the same keys there:
 `CmdOrCtrl+T` and `Meta+T` conflict on a Mac but not on Windows.
+
+# Settings spec, version 1
+
+How a Madness app or tool declares its settings and reads them, so one CLI
+(`madctl`) can show and change any of them and every app answers "where did
+this value come from" the same way.
+
+## Registry (`settings.schema.json`)
+
+One JSON file per app or tool: `name`, optional `description`, and `settings`,
+an object of key (`snake_case`) to definition, in display order:
+
+- `type`: `bool`, `enum`, `string` or `integer`.
+- `default`: the value when no layer names the setting. Matches `type`; for an
+  enum, one of `choices`.
+- `choices`: an enum's allowed values (enum only).
+- `description`, optional `group` (display grouping).
+- `remote` (default `true`): `false` pins the setting to local layers.
+
+The registry lives with the code that reads the settings, because that code
+owns them. The claude-hooks registry is `flags.json` in the hooks repo.
+
+## Layers
+
+An app reads a setting from its registry default, then from each layer it
+names, lowest first. A layer is a flat JSON object of key to value, and is
+`local` (a file on this machine) or `remote` (pushed from elsewhere, e.g. a
+retained MQTT message, cached on disk). The highest layer that names the key
+wins. Further:
+
+- `null` in a layer means "not set here".
+- A remote layer is skipped for a `remote: false` setting. Readers that report
+  provenance list the skipped value as ignored.
+- A key the registry doesn't list resolves the same way, from the caller's
+  default, with remote allowed.
+- Values are taken as written. Checking is the writer's job: a writer parses
+  input against the type (`parse`), and a tool that shows settings flags a
+  stored value that fails `check`. A reader never swaps in another value.
+- A layer is only ever written by its own writer. In particular, a remote
+  layer is never merged into a local file: that loses provenance and makes
+  "unset" impossible.
+
+Provenance, for tools: the value, its source (`default` or a layer name), the
+lower layers it overrode, and the values it ignored.
+
+## Parsing input (writers)
+
+- `bool`: `true`/`on`/`yes`/`1` and `false`/`off`/`no`/`0`, any case.
+- `enum`: one of `choices`, any case; the stored value is the choice as
+  spelled in the registry.
+- `integer`: an optional `-` and digits.
+- `string`: as given.
+
+`settings-fixtures.json` holds the conformance cases (`resolve`, `parse`,
+`check`) every reader and writer runs.

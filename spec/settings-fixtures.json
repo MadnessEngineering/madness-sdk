@@ -1,0 +1,99 @@
+{
+  "about": "Conformance cases for the settings spec. Every reader (Rust madness_settings, the claude-hooks Python reader) must pass `resolve`; writers must also pass `parse` and `check`.",
+  "registry": {
+    "name": "fixture",
+    "settings": {
+      "a_bool": { "type": "bool", "default": true, "description": "A plain switch." },
+      "pinned": { "type": "bool", "default": true, "remote": false, "description": "A switch only local layers may change." },
+      "mode": { "type": "enum", "choices": ["off", "once", "always"], "default": "once", "description": "A pick-one." },
+      "count": { "type": "integer", "default": 3, "description": "A number." },
+      "label": { "type": "string", "default": "x", "description": "Free text." }
+    }
+  },
+  "layers": [
+    { "name": "local", "kind": "local" },
+    { "name": "remote", "kind": "remote" }
+  ],
+  "resolve": [
+    {
+      "name": "no layer names it: registry default",
+      "local": {}, "remote": {}, "key": "a_bool",
+      "expect": { "value": true, "source": "default" }
+    },
+    {
+      "name": "local beats the default",
+      "local": { "a_bool": false }, "remote": {}, "key": "a_bool",
+      "expect": { "value": false, "source": "local" }
+    },
+    {
+      "name": "remote beats local, and says what it covered",
+      "local": { "mode": "off" }, "remote": { "mode": "always" }, "key": "mode",
+      "expect": { "value": "always", "source": "remote", "overridden": [{ "layer": "local", "value": "off" }] }
+    },
+    {
+      "name": "remote alone beats the default",
+      "local": {}, "remote": { "count": 9 }, "key": "count",
+      "expect": { "value": 9, "source": "remote" }
+    },
+    {
+      "name": "remote is ignored for a remote:false setting",
+      "local": {}, "remote": { "pinned": false }, "key": "pinned",
+      "expect": { "value": true, "source": "default", "ignored": [{ "layer": "remote", "value": false }] }
+    },
+    {
+      "name": "remote:false keeps the local value",
+      "local": { "pinned": false }, "remote": { "pinned": true }, "key": "pinned",
+      "expect": { "value": false, "source": "local", "ignored": [{ "layer": "remote", "value": true }] }
+    },
+    {
+      "name": "null in a layer means not set",
+      "local": { "label": "mine" }, "remote": { "label": null }, "key": "label",
+      "expect": { "value": "mine", "source": "local" }
+    },
+    {
+      "name": "values are taken as written, even when they fail check",
+      "local": { "a_bool": "off" }, "remote": {}, "key": "a_bool",
+      "expect": { "value": "off", "source": "local" }
+    },
+    {
+      "name": "unknown key: caller's default",
+      "local": {}, "remote": {}, "key": "stranger", "callerDefault": false,
+      "expect": { "value": false, "source": "default" }
+    },
+    {
+      "name": "unknown key: still read from layers, remote allowed",
+      "local": { "stranger": 1 }, "remote": { "stranger": 2 }, "key": "stranger", "callerDefault": false,
+      "expect": { "value": 2, "source": "remote", "overridden": [{ "layer": "local", "value": 1 }] }
+    }
+  ],
+  "parse": [
+    { "key": "a_bool", "input": "on", "value": true },
+    { "key": "a_bool", "input": "True", "value": true },
+    { "key": "a_bool", "input": "yes", "value": true },
+    { "key": "a_bool", "input": "1", "value": true },
+    { "key": "a_bool", "input": "off", "value": false },
+    { "key": "a_bool", "input": "false", "value": false },
+    { "key": "a_bool", "input": "no", "value": false },
+    { "key": "a_bool", "input": "0", "value": false },
+    { "key": "a_bool", "input": "maybe", "error": true },
+    { "key": "mode", "input": "always", "value": "always" },
+    { "key": "mode", "input": "ONCE", "value": "once" },
+    { "key": "mode", "input": "sometimes", "error": true },
+    { "key": "count", "input": "42", "value": 42 },
+    { "key": "count", "input": "-1", "value": -1 },
+    { "key": "count", "input": "4.5", "error": true },
+    { "key": "label", "input": "hello there", "value": "hello there" },
+    { "key": "label", "input": "", "value": "" }
+  ],
+  "check": [
+    { "key": "a_bool", "value": false, "valid": true },
+    { "key": "a_bool", "value": "off", "valid": false },
+    { "key": "mode", "value": "always", "valid": true },
+    { "key": "mode", "value": false, "valid": false },
+    { "key": "mode", "value": "ALWAYS", "valid": false },
+    { "key": "count", "value": 7, "valid": true },
+    { "key": "count", "value": 7.5, "valid": false },
+    { "key": "label", "value": "", "valid": true },
+    { "key": "label", "value": 3, "valid": false }
+  ]
+}

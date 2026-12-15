@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MadnessEngineering/madness-sdk/spec/settings.schema.json",
+  "title": "Madness settings registry",
+  "description": "Every setting one app or tool reads: its type, default and meaning. Readers take defaults from here and overrides from layers (a local file, a remote cache) the app names; see spec/README.md, Settings spec.",
+  "type": "object",
+  "required": ["name", "settings"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": {
+      "description": "Short id of the app or tool whose settings these are, e.g. claude-hooks.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "description": { "type": "string" },
+    "settings": {
+      "description": "Setting key to definition, in display order.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "$ref": "#/$defs/setting" }
+    }
+  },
+  "$defs": {
+    "setting": {
+      "type": "object",
+      "required": ["type", "default", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["bool", "enum", "string", "integer"] },
+        "default": {
+          "description": "Value when no layer names the setting. Must match type (and be one of choices for an enum)."
+        },
+        "choices": {
+          "description": "Allowed values, enum only.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "description": { "type": "string", "minLength": 1 },
+        "group": {
+          "description": "Display grouping, e.g. the installer group that owns the setting.",
+          "type": "string"
+        },
+        "remote": {
+          "description": "Whether a remote layer may set it. false pins the setting to local layers: a remote value is ignored (and reported).",
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "enum" } } },
+          "then": { "required": ["choices"] },
+          "else": { "not": { "required": ["choices"] } }
+        }
+      ]
+    }
+  }
+}
