@@ -51,7 +51,11 @@ fn resolve_cases() {
             layer => Source::Layer(layer.to_string()),
         };
         assert_eq!(got.source, source, "{name}: source");
-        assert_eq!(got.overridden, shadows(&expect["overridden"]), "{name}: overridden");
+        assert_eq!(
+            got.overridden,
+            shadows(&expect["overridden"]),
+            "{name}: overridden"
+        );
         assert_eq!(got.ignored, shadows(&expect["ignored"]), "{name}: ignored");
     }
 }

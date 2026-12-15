@@ -29,6 +29,9 @@ service the apps meet at.
 | `crates/madness_themes` | Rust: MadnessThemes compiled in. Palettes (core colours for framing content, and terminal colours) and voices (each app's UI text, `t("shellomancy.…")`). |
 | `crates/madness_omnispindle` | Rust: a small client for Omnispindle (todos and lessons) over its public MCP endpoint, with a bearer token. |
 | `themes/` | MadnessThemes, as a submodule: the default data for `madness_themes` and its tests. |
+| `spec/settings.schema.json`, `spec/settings-fixtures.json` | The settings spec: a registry of an app's settings (type, default, meaning), how layers (local file, remote cache) override it, and the conformance cases every reader runs. |
+| `crates/madness_settings` | Rust: load a registry, resolve a setting through layers with where it came from, parse and check values, read and write layer files. |
+| `crates/madctl` | The workshop's control CLI. `madctl flags` shows and changes the [claude-prime hooks](https://github.com/MadnessEngineering/crochetomancy)' switches, here or on another machine. |
 
 ## Bindings
 
@@ -128,6 +131,40 @@ omni.call_tool("add_lesson", serde_json::json!({ "language": "rust", "topic": "�
 ```
 
 Check a connection (read-only): `OMNISPINDLE_TOKEN=… cargo run -p madness_omnispindle --example probe tinker`.
+
+## Settings and madctl
+
+An app lists its settings once, in a registry next to the code that reads them
+(`spec/README.md`, "Settings spec"). Readers resolve the registry default,
+then each layer the app names, lowest first: a local file, then a remote layer
+pushed from elsewhere and cached. Settings marked `"remote": false` ignore the
+remote layer. The claude-hooks registry is the hooks repo's `flags.json`; its
+Python reader runs the same fixtures as `madness_settings`.
+
+```sh
+cargo install --path crates/madctl     # → ~/.cargo/bin/madctl
+
+madctl flags                           # every switch: value, source, warnings
+madctl flags show session_title        # type, meaning, default, every layer
+madctl flags get autocommit            # just the value, for scripts
+madctl flags set session_title once    # local: ~/.claude/hooks_config.json
+madctl flags unset session_title
+madctl flags set autocommit off --device salad   # salad's retained MQTT config
+madctl flags --device salad            # defaults + salad's remote layer
+madctl flags --json
+```
+
+Values are checked against the registry before they're written, and an
+unknown key is refused with a suggestion (`--force` writes it anyway).
+`--device` reads the device's retained config, changes one key, publishes it
+back, and reads it back again to check. If the broker can't be reached it
+publishes nothing, because a blind publish would drop that machine's other
+remote switches. A local-only switch (the guards) is refused for `--device`.
+The broker is found the way the hooks find it: `MADNESS_MQTT_HOST` /
+`MADNESS_MQTT_PORT`, then `~/.mad/mqtt.env`. This machine's name is `$DeNa`
+(default `macbook`).
+
+Exit codes: 0 ok, 1 something failed (a file, the broker), 2 bad input.
 
 ## License
 

@@ -157,8 +157,7 @@ impl Registry {
     }
 
     pub fn from_path(path: &Path) -> Result<Self, Error> {
-        let text =
-            std::fs::read_to_string(path).map_err(|e| Error::Io(path.to_path_buf(), e))?;
+        let text = std::fs::read_to_string(path).map_err(|e| Error::Io(path.to_path_buf(), e))?;
         Self::from_json(&text).map_err(|e| e.at(path))
     }
 

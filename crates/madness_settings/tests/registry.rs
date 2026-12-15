@@ -1,9 +1,7 @@
 //! Registries that break the spec are refused at load, and layer files
 //! round-trip without losing key order.
 
-use madness_settings::{
-    Layer, Registry, read_layer, remove_key, resolve_all, write_layer,
-};
+use madness_settings::{Layer, Registry, read_layer, remove_key, resolve_all, write_layer};
 use serde_json::{Value, json};
 
 fn load(settings: Value) -> Result<Registry, String> {
@@ -45,7 +43,8 @@ fn refuses_broken_registries() {
 
 #[test]
 fn unknown_keys_come_last() {
-    let reg = load(json!({ "a": { "type": "bool", "default": true, "description": "d" } })).unwrap();
+    let reg =
+        load(json!({ "a": { "type": "bool", "default": true, "description": "d" } })).unwrap();
     let local = json!({ "typo_flag": false, "a": false });
     let layers = [Layer::local("local", local.as_object().unwrap().clone())];
     let all = resolve_all(&reg, &layers);
@@ -59,9 +58,15 @@ fn unknown_keys_come_last() {
 fn layer_files_round_trip_in_order() {
     let dir = std::env::temp_dir().join(format!("madness_settings_{}", std::process::id()));
     let path = dir.join("nested").join("layer.json");
-    assert!(read_layer(&path).unwrap().is_empty(), "missing file is an empty layer");
+    assert!(
+        read_layer(&path).unwrap().is_empty(),
+        "missing file is an empty layer"
+    );
 
-    let mut values = json!({ "c": 1, "a": true, "b": "x" }).as_object().unwrap().clone();
+    let mut values = json!({ "c": 1, "a": true, "b": "x" })
+        .as_object()
+        .unwrap()
+        .clone();
     write_layer(&path, &values).unwrap();
     assert_eq!(remove_key(&mut values, "a"), Some(Value::Bool(true)));
     write_layer(&path, &values).unwrap();

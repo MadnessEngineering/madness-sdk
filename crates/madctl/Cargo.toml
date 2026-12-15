@@ -1,0 +1,15 @@
+[package]
+name = "madctl"
+description = "Control CLI for the Madness workshop's settings: show, set and unset them locally or on another machine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+madness_settings = { path = "../madness_settings" }
+serde_json.workspace = true
+clap = { version = "4", features = ["derive"] }
