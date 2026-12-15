@@ -23,6 +23,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # themes/ is MadnessThemes, which madness_themes compiles in.
+          submodules: true
 
       # rust-toolchain.toml pins the toolchain; rustup installs it on first use.
       - name: Show toolchain
@@ -40,13 +43,15 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
 
       - name: Test
-        run: cargo test --workspace
+        run: |
+          cargo test --workspace
+          cargo test --workspace --all-features
 
       - name: Clippy
         if: runner.os == 'Linux'
         run: |
           rustup component add clippy
-          cargo clippy --workspace --all-targets -- -D warnings
+          cargo clippy --workspace --all-targets --all-features -- -D warnings
 
       - name: Format
         if: runner.os == 'Linux'

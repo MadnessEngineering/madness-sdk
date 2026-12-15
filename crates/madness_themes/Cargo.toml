@@ -1,0 +1,22 @@
+[package]
+name = "madness_themes"
+description = "MadnessThemes palettes and voices (UI text), compiled in from a MadnessThemes checkout"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+# Voice sections to compile in, one per app section of the MadnessThemes voice
+# files. Without one, voices carry no strings and only the palettes are useful.
+shellomancy = []
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[build-dependencies]
+serde_json.workspace = true

@@ -26,9 +26,8 @@ service the apps meet at.
 | `spec/shared-actions.json` | Actions every app spells the same way (`new-tab`, `open-settings`, `refresh`, …), their default bindings, and the reserved keys no app lets a user take. |
 | `spec/*.schema.json` | JSON Schemas for that file and for a user's overrides file. |
 | `crates/madness_keys` | Rust: parse and print bindings, resolve them per platform, apply a user's overrides, report reserved keys and conflicts. |
-
-Planned next: `crates/madness_themes` (MadnessThemes palettes and voices,
-moving over from Shellomancy).
+| `crates/madness_themes` | Rust: MadnessThemes compiled in. Palettes (core colours for framing content, and terminal colours) and voices (each app's UI text, `t("shellomancy.…")`). |
+| `themes/` | MadnessThemes, as a submodule: the default data for `madness_themes` and its tests. |
 
 ## Bindings
 
@@ -80,6 +79,35 @@ keymap.action_for(&pressed, "page");
 
 Pin a `rev`: the spec is versioned (`"version": 1`), but this is 0.x and moves
 with the apps.
+
+## Using madness_themes
+
+```toml
+[dependencies]
+# features: the voice sections to compile in (none = palettes only)
+madness_themes = { git = "https://github.com/MadnessEngineering/madness-sdk", rev = "<sha>", features = ["shellomancy"] }
+```
+
+By default it compiles in this repo's `themes/` (MadnessThemes at a pinned
+commit). An app that keeps its own MadnessThemes checkout, to move themes at
+its own pace, points the crate at it in `.cargo/config.toml`:
+
+```toml
+[env]
+MADNESS_THEMES_DIR = { value = "madness-themes", relative = true }
+```
+
+```rust
+let p = madness_themes::palette("lab-neon").unwrap();
+p.core.accent;                 // "#00ff88"
+p.core.solid_background();     // a gradient's first stop, as one colour
+p.is_light();                  // each palette is light or dark, never both
+madness_themes::t("shellomancy.plugin.update"); // active voice, then standard, then the key
+```
+
+The tests hold every palette to MadnessThemes' colour rules for the colours
+read here: one declared `mode`, which matches what it paints, and text readable
+(WCAG AA) on every colour its background passes through.
 
 ## License
 
