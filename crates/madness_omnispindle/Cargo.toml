@@ -1,0 +1,17 @@
+[package]
+name = "madness_omnispindle"
+description = "A small client for Omnispindle, the Madness apps' shared todo and lesson service, over its public MCP endpoint"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+# Blocking HTTP with TLS (rustls): the hosted endpoint is HTTPS, and a sync
+# client fits a CLI or a spawn_blocking call from an async app.
+ureq = "3"

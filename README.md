@@ -27,6 +27,7 @@ service the apps meet at.
 | `spec/*.schema.json` | JSON Schemas for that file and for a user's overrides file. |
 | `crates/madness_keys` | Rust: parse and print bindings, resolve them per platform, apply a user's overrides, report reserved keys and conflicts. |
 | `crates/madness_themes` | Rust: MadnessThemes compiled in. Palettes (core colours for framing content, and terminal colours) and voices (each app's UI text, `t("shellomancy.…")`). |
+| `crates/madness_omnispindle` | Rust: a small client for Omnispindle (todos and lessons) over its public MCP endpoint, with a bearer token. |
 | `themes/` | MadnessThemes, as a submodule: the default data for `madness_themes` and its tests. |
 
 ## Bindings
@@ -108,6 +109,25 @@ madness_themes::t("shellomancy.plugin.update"); // active voice, then standard, 
 The tests hold every palette to MadnessThemes' colour rules for the colours
 read here: one declared `mode`, which matches what it paints, and text readable
 (WCAG AA) on every colour its background passes through.
+
+## Using madness_omnispindle
+
+Omnispindle is the shared service the apps meet at. This client speaks its
+public MCP endpoint (JSON-RPC over HTTP, `https://mcp.madnessinteractive.cc/api/mcp/`
+by default) with a bearer token: an Omnispindle API key or an Auth0 access
+token. It is blocking; from an async app, call it on a blocking thread.
+
+```rust
+use madness_omnispindle::{Client, NewTodo};
+
+// OMNISPINDLE_URL (optional) and OMNISPINDLE_TOKEN
+let mut omni = Client::from_env().with_client_name("tinker");
+let id = omni.add_todo(&NewTodo::new("Gear opens nothing", "tinker").priority("Low").tag("ui"))?;
+let open = omni.list_project_todos("tinker", 5)?;
+omni.call_tool("add_lesson", serde_json::json!({ "language": "rust", "topic": "…", "lesson_learned": "…" }))?;
+```
+
+Check a connection (read-only): `OMNISPINDLE_TOKEN=… cargo run -p madness_omnispindle --example probe tinker`.
 
 ## License
 
